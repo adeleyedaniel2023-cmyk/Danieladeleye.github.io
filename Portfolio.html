@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daniel Adeleye — AI Product Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080809; --surface: #0f0f11; --border: #1a1a1f; --border2: #242429;
+    --accent: #c8f135; --accent2: #ff6b35; --blue: #4dabf7;
+    --text: #eceae5; --muted: #636070; --muted2: #8a8695; --card: #0d0d0f;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.6; overflow-x: hidden; cursor: none; }
+  body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events:none; z-index:9998; opacity:0.5; }
+
+  .cursor { width:10px; height:10px; background:var(--accent); border-radius:50%; position:fixed; pointer-events:none; z-index:99999; transition:width .2s,height .2s; transform:translate(-50%,-50%); }
+  .cursor-ring { width:36px; height:36px; border:1px solid rgba(200,241,53,0.4); border-radius:50%; position:fixed; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:left .1s,top .1s,width .2s,height .2s,border-color .2s; }
+  body.hovering .cursor { width:16px; height:16px; }
+  body.hovering .cursor-ring { width:52px; height:52px; border-color:rgba(200,241,53,0.7); }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:1.4rem 5rem; display:flex; justify-content:space-between; align-items:center; transition:all .4s; }
+  nav.scrolled { background:rgba(8,8,9,0.92); backdrop-filter:blur(24px); border-bottom:1px solid var(--border); }
+  .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--text); }
+  .nav-logo span { color:var(--accent); }
+  .nav-links { display:flex; gap:2.5rem; list-style:none; align-items:center; }
+  .nav-links a { font-size:0.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .2s; font-family:'DM Mono',monospace; }
+  .nav-links a:hover { color:var(--text); }
+  .nav-cta { background:var(--accent) !important; color:#080809 !important; padding:.55rem 1.2rem !important; font-weight:500 !important; }
+
+  /* HERO */
+  #hero { min-height:100vh; display:grid; grid-template-columns:1fr 420px; gap:4rem; align-items:center; padding:8rem 5rem 5rem; position:relative; overflow:hidden; border-top:none; }
+  .hero-glow { position:absolute; width:800px; height:800px; background:radial-gradient(circle,rgba(200,241,53,0.06) 0%,transparent 65%); right:-100px; top:-100px; pointer-events:none; }
+  .hero-glow2 { position:absolute; width:500px; height:500px; background:radial-gradient(circle,rgba(255,107,53,0.04) 0%,transparent 65%); left:10%; bottom:5%; pointer-events:none; }
+  .hero-eyebrow { display:flex; align-items:center; gap:1rem; font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:2rem; opacity:0; animation:fadeUp .8s .2s forwards; }
+  .hero-eyebrow::before { content:''; width:40px; height:1px; background:var(--accent); }
+  h1.hero-name { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(3.5rem,7vw,6.5rem); line-height:1.0; letter-spacing:-.03em; opacity:0; animation:fadeUp .9s .35s forwards; }
+  h1.hero-name .accent { color:var(--accent); }
+  .hero-role { margin-top:1.5rem; font-size:1.05rem; color:var(--muted2); font-weight:300; opacity:0; animation:fadeUp .9s .5s forwards; }
+  .hero-role strong { color:var(--text); font-weight:400; }
+  .hero-summary { margin-top:1.8rem; font-size:.93rem; color:var(--muted); line-height:1.85; max-width:540px; opacity:0; animation:fadeUp .9s .65s forwards; }
+  .hero-actions { margin-top:2.5rem; display:flex; gap:1rem; flex-wrap:wrap; opacity:0; animation:fadeUp .9s .8s forwards; }
+
+  .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.85rem 1.8rem; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; font-family:'DM Mono',monospace; transition:all .25s; border:none; cursor:none; }
+  .btn-primary { background:var(--accent); color:#080809; font-weight:500; }
+  .btn-primary:hover { background:#deff52; }
+  .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border2); }
+  .btn-ghost:hover { border-color:var(--muted2); }
+
+  .hero-panel { opacity:0; animation:fadeIn 1s 1s forwards; }
+  .hero-metrics { border:1px solid var(--border2); background:var(--card); padding:2rem; }
+  .metric-title { font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--border); }
+  .metric-item { display:flex; justify-content:space-between; align-items:baseline; padding:.85rem 0; border-bottom:1px solid var(--border); }
+  .metric-item:last-child { border-bottom:none; }
+  .metric-label { font-size:.82rem; color:var(--muted2); }
+  .metric-value { font-family:'Syne',sans-serif; font-weight:700; font-size:1.3rem; color:var(--accent); }
+  .metric-sub { font-family:'DM Mono',monospace; font-size:.62rem; color:var(--muted); }
+  .hero-tags { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+  .tag { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; padding:.3rem .7rem; border:1px solid var(--border2); color:var(--muted2); }
+  .tag.active { border-color:rgba(200,241,53,0.3); color:var(--accent); background:rgba(200,241,53,0.05); }
+
+  /* SECTIONS */
+  section { padding:7rem 5rem; border-top:1px solid var(--border); }
+  .s-label { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:.8rem; }
+  .s-title { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(2rem,4.5vw,3.8rem); line-height:1.05; letter-spacing:-.02em; margin-bottom:3rem; }
+
+  /* ABOUT */
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start; }
+  .about-text p { color:var(--muted2); font-size:.95rem; line-height:1.85; margin-bottom:1.2rem; }
+  .about-text strong { color:var(--text); font-weight:400; }
+  .cert-list { display:flex; flex-direction:column; }
+  .cert-item { display:flex; align-items:center; gap:1rem; padding:.9rem 1rem; border-bottom:1px solid var(--border); font-size:.82rem; color:var(--muted2); }
+  .cert-item:first-child { border-top:1px solid var(--border); }
+  .cert-dot { width:5px; height:5px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+  .edu-item { padding:1.2rem 0; border-bottom:1px solid var(--border); }
+  .edu-item:first-child { border-top:1px solid var(--border); }
+  .edu-deg { font-size:.88rem; font-weight:400; color:var(--text); }
+  .edu-school { font-family:'DM Mono',monospace; font-size:.68rem; color:var(--muted); letter-spacing:.08em; margin-top:.2rem; }
+
+  /* PROJECTS */
+  .projects-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5px; background:var(--border); }
+  .project-card { background:var(--card); padding:2.5rem; position:relative; overflow:hidden; transition:background .3s; }
+  .project-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+  .project-card:hover { background:#101012; }
+  .project-card:hover::after { transform:scaleX(1); }
+  .project-card.pulse::after { background:#e53935; }
+  .project-card.skaap::after { background:var(--blue); }
+  .project-card.usecase { grid-column:1/-1; background:var(--card); }
+  .project-card.usecase::after { background:var(--accent2); }
+  .project-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; }
+  .project-num { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--muted); }
+  .project-type { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; padding:.25rem .6rem; border:1px solid var(--border2); color:var(--muted2); }
+  .project-type.ai { border-color:rgba(200,241,53,0.25); color:var(--accent); background:rgba(200,241,53,0.04); }
+  .project-type.strategy { border-color:rgba(255,107,53,0.25); color:var(--accent2); background:rgba(255,107,53,0.04); }
+  .project-type.health { border-color:rgba(229,57,53,0.25); color:#e53935; background:rgba(229,57,53,0.04); }
+  .project-type.retail { border-color:rgba(77,171,247,0.25); color:var(--blue); background:rgba(77,171,247,0.04); }
+  .project-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.35rem; margin-bottom:.8rem; letter-spacing:-.01em; }
+  .project-org { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--muted); letter-spacing:.1em; margin-bottom:1rem; text-transform:uppercase; }
+  .project-desc { font-size:.86rem; color:var(--muted2); line-height:1.75; margin-bottom:1.2rem; }
+  .project-impacts { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem; }
+  .impact-pill { font-family:'DM Mono',monospace; font-size:.62rem; padding:.3rem .65rem; background:rgba(200,241,53,0.07); color:var(--accent); border:1px solid rgba(200,241,53,0.12); }
+  .impact-pill.red { background:rgba(229,57,53,0.07); color:#e53935; border-color:rgba(229,57,53,0.15); }
+  .impact-pill.blue { background:rgba(77,171,247,0.07); color:var(--blue); border-color:rgba(77,171,247,0.15); }
+  .impact-pill.orange { background:rgba(255,107,53,0.07); color:var(--accent2); border-color:rgba(255,107,53,0.15); }
+  .project-link { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.1em; color:var(--muted); text-decoration:none; text-transform:uppercase; display:inline-flex; align-items:center; gap:.4rem; transition:color .2s; border-bottom:1px solid var(--border2); padding-bottom:.15rem; }
+  .project-link:hover { color:var(--accent); border-color:var(--accent); }
+  .project-link.live-red { color:#e53935; border-color:rgba(229,57,53,0.3); }
+  .project-link.live-blue { color:var(--blue); border-color:rgba(77,171,247,0.3); }
+
+  /* USE CASE LAYOUT */
+  .usecase-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:2rem; margin-top:2.5rem; }
+  .uc-block { padding:2rem; border:1px solid var(--border2); position:relative; }
+  .uc-block::before { position:absolute; top:-1px; left:0; right:0; height:2px; content:''; }
+  .uc-block.problem::before { background:#e53935; }
+  .uc-block.solution::before { background:var(--accent); }
+  .uc-block.benefit::before { background:var(--blue); }
+  .uc-tag { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; margin-bottom:1rem; }
+  .uc-tag.problem { color:#e53935; }
+  .uc-tag.solution { color:var(--accent); }
+  .uc-tag.benefit { color:var(--blue); }
+  .uc-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:1rem; line-height:1.2; }
+  .uc-text { font-size:.83rem; color:var(--muted2); line-height:1.8; }
+  .uc-text strong { color:var(--text); font-weight:400; }
+  .uc-stats { display:flex; gap:1.5rem; margin-top:2.5rem; padding-top:2rem; border-top:1px solid var(--border); }
+  .uc-stat-val { font-family:'Syne',sans-serif; font-weight:800; font-size:2rem; color:var(--accent); }
+  .uc-stat-label { font-family:'DM Mono',monospace; font-size:.62rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:.2rem; }
+
+  /* TD DEMO */
+  .td-demo-wrap { margin-top:2.5rem; }
+  .td-demo { background:#090d09; border:1px solid rgba(200,241,53,0.1); overflow:hidden; }
+  .td-demo-header { background:#0b100b; padding:.9rem 1.5rem; border-bottom:1px solid rgba(200,241,53,0.07); display:flex; align-items:center; gap:1rem; }
+  .td-demo-dots { display:flex; gap:6px; }
+  .td-demo-dot { width:10px; height:10px; border-radius:50%; }
+  .td-demo-bar-title { font-family:'DM Mono',monospace; font-size:.63rem; color:var(--muted); letter-spacing:.1em; }
+  .td-screen { padding:1.5rem; min-height:300px; display:flex; flex-direction:column; }
+  .td-step { display:none; flex-direction:column; gap:.9rem; }
+  .td-step.active { display:flex; }
+  .td-step-label { font-family:'DM Mono',monospace; font-size:.6rem; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; }
+  .td-step-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; }
+  .td-step-desc { font-size:.8rem; color:var(--muted2); line-height:1.6; }
+  .td-input-grid { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .td-input-row { display:flex; flex-direction:column; gap:.35rem; }
+  .td-input-label { font-family:'DM Mono',monospace; font-size:.58rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
+  .td-input { background:#0f160f; border:1px solid rgba(200,241,53,0.12); padding:.55rem .8rem; font-size:.8rem; color:var(--text); font-family:'DM Sans',sans-serif; outline:none; width:100%; transition:border-color .2s; }
+  .td-input:focus { border-color:rgba(200,241,53,0.35); }
+  .td-infobar { background:rgba(200,241,53,0.04); border:1px solid rgba(200,241,53,0.1); padding:.65rem 1rem; display:flex; align-items:center; gap:.8rem; font-size:.76rem; color:var(--muted2); }
+  .td-infobar .ico { font-size:.9rem; }
+  .td-progress { display:flex; gap:4px; margin-top:auto; padding-top:1rem; }
+  .td-prog-step { height:3px; flex:1; background:var(--border2); border-radius:2px; transition:background .4s; }
+  .td-prog-step.done { background:var(--accent); }
+  .td-prog-step.cur { background:rgba(200,241,53,0.4); }
+  .td-nav { display:flex; gap:.6rem; margin-top:.8rem; }
+  .td-btn { font-family:'DM Mono',monospace; font-size:.63rem; letter-spacing:.08em; text-transform:uppercase; padding:.5rem 1.1rem; border:none; cursor:pointer; transition:all .2s; }
+  .td-btn-primary { background:var(--accent); color:#080809; font-weight:500; }
+  .td-btn-primary:hover { background:#deff52; }
+  .td-btn-ghost { background:transparent; border:1px solid var(--border2); color:var(--muted); }
+  .td-scan-box { border:1px solid rgba(200,241,53,0.15); padding:1.5rem; text-align:center; }
+  .td-scan-ring { width:70px; height:70px; border-radius:50%; border:2px solid var(--accent); margin:0 auto .8rem; display:flex; align-items:center; justify-content:center; font-size:1.6rem; position:relative; }
+  .td-scan-ring::before { content:''; position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(200,241,53,0.18); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.35);opacity:0} }
+  .scan-bar { height:2px; background:linear-gradient(to right,transparent,var(--accent),transparent); animation:scanBar 2s infinite; }
+  @keyframes scanBar { 0%{opacity:.3;transform:scaleX(.5)} 50%{opacity:1;transform:scaleX(1)} 100%{opacity:.3;transform:scaleX(.5)} }
+  .ai-dots { display:flex; gap:4px; align-items:center; justify-content:center; }
+  .ai-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:aidot 1.2s infinite; }
+  .ai-dot:nth-child(2){animation-delay:.2s} .ai-dot:nth-child(3){animation-delay:.4s}
+  @keyframes aidot { 0%,100%{opacity:.2;transform:translateY(0)} 50%{opacity:1;transform:translateY(-4px)} }
+  .check-icon { font-size:2.2rem; color:var(--accent); text-align:center; }
+  .time-compare { display:flex; align-items:center; justify-content:center; gap:1.2rem; margin:.5rem 0; }
+  .t-old { font-family:'Syne',sans-serif; font-size:1.8rem; color:var(--muted); text-decoration:line-through; }
+  .t-arr { color:var(--accent); }
+  .t-new { font-family:'Syne',sans-serif; font-size:1.8rem; color:var(--accent); font-weight:800; }
+  .t-label { font-family:'DM Mono',monospace; font-size:.58rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; text-align:center; }
+  .check-list { display:flex; flex-direction:column; gap:.5rem; }
+  .check-row { display:flex; align-items:center; gap:.7rem; font-size:.78rem; color:var(--muted2); }
+  .check-row .ck { color:var(--accent); font-size:.85rem; }
+
+  /* EXPERIENCE */
+  .exp-item { display:grid; grid-template-columns:200px 1fr; gap:3rem; padding:2.8rem 0; border-bottom:1px solid var(--border); }
+  .exp-item:first-child { border-top:1px solid var(--border); }
+  .exp-period { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--muted); letter-spacing:.08em; margin-bottom:.5rem; }
+  .exp-badge { display:inline-block; font-family:'DM Mono',monospace; font-size:.6rem; padding:.2rem .6rem; letter-spacing:.1em; text-transform:uppercase; }
+  .exp-badge.current { background:rgba(200,241,53,0.1); color:var(--accent); border:1px solid rgba(200,241,53,0.2); }
+  .exp-badge.past { background:rgba(100,100,100,0.08); color:var(--muted); border:1px solid var(--border2); }
+  .exp-role { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:.3rem; }
+  .exp-company { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--accent); letter-spacing:.1em; text-transform:uppercase; margin-bottom:1.2rem; }
+  .exp-bullets { list-style:none; display:flex; flex-direction:column; gap:.65rem; }
+  .exp-bullets li { font-size:.87rem; color:var(--muted2); line-height:1.75; padding-left:1.2rem; position:relative; }
+  .exp-bullets li::before { content:'→'; position:absolute; left:0; color:var(--accent); font-size:.75rem; }
+  .exp-bullets li strong { color:var(--text); font-weight:400; }
+
+  /* SKILLS */
+  .skills-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5px; background:var(--border); }
+  .skill-group { background:var(--card); padding:2rem 2.2rem; }
+  .sg-title { font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:1.5rem; padding-bottom:.8rem; border-bottom:1px solid var(--border); }
+  .skill-item { display:flex; align-items:center; justify-content:space-between; padding:.65rem 0; border-bottom:1px solid var(--border); font-size:.85rem; color:var(--muted2); }
+  .skill-item:last-child { border-bottom:none; }
+  .skill-level { display:flex; gap:3px; }
+  .skill-pip { width:6px; height:6px; border-radius:1px; background:var(--border2); }
+  .skill-pip.on { background:var(--accent); }
+
+  /* CONTACT */
+  #contact { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; }
+  .contact-big { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(2.5rem,5vw,5rem); line-height:1; letter-spacing:-.03em; margin-bottom:1.5rem; }
+  .contact-big span { color:var(--accent); }
+  .contact-desc { font-size:.93rem; color:var(--muted2); line-height:1.8; margin-bottom:2rem; }
+  .contact-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+  .contact-row { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 0; border-bottom:1px solid var(--border); }
+  .contact-row:first-child { border-top:1px solid var(--border); }
+  .contact-row-label { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
+  .contact-row-val { font-size:.88rem; color:var(--text); }
+  .contact-row-val a { color:var(--text); text-decoration:none; transition:color .2s; }
+  .contact-row-val a:hover { color:var(--accent); }
+
+  footer { border-top:1px solid var(--border); padding:2rem 5rem; display:flex; justify-content:space-between; align-items:center; }
+  footer span { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--muted); letter-spacing:.08em; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .reveal { opacity:0; transform:translateY(20px); transition:opacity .7s,transform .7s; }
+  .reveal.visible { opacity:1; transform:none; }
+
+  @media(max-width:960px){
+    nav{padding:1.2rem 2rem} .nav-links{display:none}
+    #hero{grid-template-columns:1fr;padding:7rem 2rem 4rem} .hero-panel{display:none}
+    section{padding:5rem 2rem}
+    .about-grid,.projects-grid,.skills-grid,#contact,.usecase-grid{grid-template-columns:1fr}
+    .exp-item{grid-template-columns:1fr;gap:1rem}
+    .project-card.usecase{grid-column:1}
+    footer{flex-direction:column;gap:.8rem;text-align:center;padding:1.5rem 2rem}
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="navbar">
+  <div class="nav-logo">Daniel <span>Adeleye</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow"></div><div class="hero-glow2"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">AI Product Manager · Boston, MA</div>
+    <h1 class="hero-name">Daniel<br><span class="accent">Adeleye</span></h1>
+    <p class="hero-role"><strong>Bridging AI, Strategy & Data</strong> — turning complex problems into products that move business forward.</p>
+    <p class="hero-summary">Results-driven professional with nearly a decade of experience across AI product management, strategy operations, and management consulting. I build the measurement frameworks that drive decisions, lead cross-functional teams to ship, and translate technical progress into outcomes executives can act on.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View My Work ↓</a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="hero-metrics">
+      <div class="metric-title">// Career Impact Snapshot</div>
+      <div class="metric-item"><div><div class="metric-label">Revenue Opportunity Surfaced</div><div class="metric-sub">TD Bank — data & KPI infrastructure</div></div><div class="metric-value">$8M</div></div>
+      <div class="metric-item"><div><div class="metric-label">Onboarding Time Reduced</div><div class="metric-sub">18 min → 6 min via AI verification</div></div><div class="metric-value">67%</div></div>
+      <div class="metric-item"><div><div class="metric-label">Conversion Lift</div><div class="metric-sub">50,000 monthly applicants</div></div><div class="metric-value">42%</div></div>
+      <div class="metric-item"><div><div class="metric-label">Skaap Retail Locations</div><div class="metric-sub">First 50 stores — AI delivery lead</div></div><div class="metric-value">50+</div></div>
+      <div class="metric-item"><div><div class="metric-label">Series A Secured for Client</div><div class="metric-sub">McKinsey fintech advisory</div></div><div class="metric-value">$8M</div></div>
+    </div>
+    <div class="hero-tags" style="margin-top:1rem;">
+      <span class="tag active">AI Product Management</span>
+      <span class="tag active">Data Strategy</span>
+      <span class="tag">Fintech</span>
+      <span class="tag active">Health Tech</span>
+      <span class="tag">Retail AI</span>
+      <span class="tag active">Executive Communication</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="s-label reveal">// 01 — About</div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <h2 class="s-title">The Story<br>So Far</h2>
+      <p>I'm Daniel — an <strong>AI Product Manager</strong> who sits at the intersection of business strategy, technology, and data-driven decision-making. My career spans consulting at <strong>McKinsey & Company</strong> in Lagos, strategy operations at <strong>Royal Bank of Canada</strong>, and leading AI product delivery at <strong>TD Bank</strong> in Boston.</p>
+      <p>What ties every role together is a focus on <strong>outcomes over outputs</strong>. I don't just ship features — I define what success looks like, build the infrastructure to measure it, and communicate results clearly to senior stakeholders. Whether it's cutting account opening times in half, helping a startup reach its first 50 retail stores, or building a health app so anyone with a phone can check their vitals, the goal is always the same: <strong>make it matter.</strong></p>
+      <p>I hold multiple AI and cloud certifications, am completing an MBA, and thrive in environments that sit at the edge of what technology can do. Currently <strong>open to new opportunities</strong> in AI product leadership.</p>
+      <br>
+      <a href="mailto:adeleyedaniel01@gmail.com" class="btn btn-ghost" style="display:inline-flex;">Let's Talk →</a>
+    </div>
+    <div class="reveal">
+      <div class="s-label">Certifications</div>
+      <div class="cert-list">
+        <div class="cert-item"><div class="cert-dot"></div>Certified Artificial Intelligence Consultant (CAIC)</div>
+        <div class="cert-item"><div class="cert-dot"></div>AI for Product Management</div>
+        <div class="cert-item"><div class="cert-dot"></div>Microsoft Azure AI</div>
+        <div class="cert-item"><div class="cert-dot"></div>AWS Machine Learning</div>
+        <div class="cert-item"><div class="cert-dot"></div>Oracle Fusion AI Agent Studio</div>
+        <div class="cert-item"><div class="cert-dot"></div>Lean Six Sigma White Belt</div>
+        <div class="cert-item"><div class="cert-dot"></div>ServiceNow Micro-Certification</div>
+        <div class="cert-item"><div class="cert-dot"></div>Asana Workflow Management</div>
+      </div>
+      <div style="margin-top:2rem;">
+        <div class="s-label">Education</div>
+        <div class="edu-item"><div class="edu-deg">MBA — Master of Business Administration</div><div class="edu-school">National Open University of Nigeria · 2026</div></div>
+        <div class="edu-item"><div class="edu-deg">B.Tech, Information Technology</div><div class="edu-school">African Institute of Science Administration, Togo · 2023</div></div>
+        <div class="edu-item"><div class="edu-deg">Associate Degree, Statistics</div><div class="edu-school">Yaba College of Technology, Lagos · 2021</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="s-label reveal">// 02 — Projects</div>
+  <h2 class="s-title reveal">Products &<br>Case Studies</h2>
+
+  <div class="projects-grid">
+
+    <!-- USE CASE: TD BANK IDENTITY VERIFICATION -->
+    <div class="project-card usecase reveal">
+      <div class="project-top">
+        <div class="project-num">01 — Case Study</div>
+        <div class="project-type ai">AI Product · TD Bank</div>
+      </div>
+      <div class="project-title">AI-Powered Identity Verification</div>
+      <div class="project-org">TD Bank · Northampton, Massachusetts · 2023 – 2026</div>
+      <p class="project-desc" style="max-width:740px;">As AI Product Manager, I led a cross-functional team of 12 to define, build, and ship an identity verification system embedded directly into TD Bank's account opening flow — reducing onboarding time from 18 minutes to 6 and driving measurable gains in customer acquisition, loyalty, and community financial engagement.</p>
+
+      <div class="usecase-grid">
+        <!-- PROBLEM -->
+        <div class="uc-block problem">
+          <div class="uc-tag problem">The Problem</div>
+          <div class="uc-title">Slow verification was costing the bank customers</div>
+          <p class="uc-text">When prospective customers applied to open an account, the identity verification process was slow, friction-heavy, and often required branch visits or extended wait times. <strong>Customers didn't wait.</strong> They kept their options open — applying to two or three banks simultaneously and going with whichever approved them first. TD was losing potential account holders not because of rates or products, but simply because the <strong>experience was too slow</strong> to create commitment. In a competitive market, friction is attrition.</p>
+        </div>
+        <!-- SOLUTION -->
+        <div class="uc-block solution">
+          <div class="uc-tag solution">The Solution</div>
+          <div class="uc-title">Make TD the obvious, fastest choice</div>
+          <p class="uc-text">We built an AI-driven verification product that validated government-issued IDs, performed real-time face matching, and cross-referenced compliance databases — all within a single mobile flow, in under 6 minutes. By eliminating the delay, we <strong>eliminated the window for a competitor to win</strong>. Customers who completed verification quickly weren't just approved faster — they were committed. The speed of the experience signalled the quality of the bank. TD became the easy answer to a decision customers were prepared to make elsewhere.</p>
+        </div>
+        <!-- BENEFIT -->
+        <div class="uc-block benefit">
+          <div class="uc-tag benefit">The Business Benefit</div>
+          <div class="uc-title">Acquisition, referrals & community financial presence</div>
+          <p class="uc-text">A faster, frictionless experience didn't just retain customers at the point of application — it turned them into advocates. Customers who have a <strong>positive onboarding experience refer others</strong>. Word spreads in communities, workplaces, and families. For the bank, this compounds: more accounts mean more deposits, more lending opportunities, and a deeper foothold in the <strong>financial ecosystem of the communities</strong> TD serves. The bank can offer better terms, build stronger relationships, and become the institution people turn to first — not as a backup option, but as a trusted partner in their financial lives.</p>
+        </div>
+      </div>
+
+      <div class="uc-stats">
+        <div><div class="uc-stat-val">42%</div><div class="uc-stat-label">Conversion Lift</div></div>
+        <div><div class="uc-stat-val">67%</div><div class="uc-stat-label">Faster Onboarding</div></div>
+        <div><div class="uc-stat-val">28pt</div><div class="uc-stat-label">NPS Improvement</div></div>
+        <div><div class="uc-stat-val">50K</div><div class="uc-stat-label">Monthly Applicants</div></div>
+        <div><div class="uc-stat-val">$8M</div><div class="uc-stat-label">Revenue Opportunity</div></div>
+      </div>
+
+      <!-- INTERACTIVE DEMO -->
+      <div class="td-demo-wrap">
+        <div class="s-label" style="margin-bottom:.8rem;font-size:.6rem;">// Product Walkthrough — Interactive Demo</div>
+        <div class="td-demo">
+          <div class="td-demo-header">
+            <div class="td-demo-dots">
+              <div class="td-demo-dot" style="background:#ff5f57"></div>
+              <div class="td-demo-dot" style="background:#febc2e"></div>
+              <div class="td-demo-dot" style="background:#28c840"></div>
+            </div>
+            <div class="td-demo-bar-title">TD Bank — AI Identity Verification · Account Opening Flow</div>
+          </div>
+          <div class="td-screen">
+            <!-- Step 1 -->
+            <div class="td-step active" id="td-1">
+              <div class="td-step-label">Step 1 of 5 · Personal Information</div>
+              <div class="td-step-title">Open your account — it takes 6 minutes</div>
+              <div class="td-step-desc">AI-powered verification. No branch visit. No waiting.</div>
+              <div class="td-input-grid">
+                <div class="td-input-row" style="grid-column:1/-1"><div class="td-input-label">Full Legal Name</div><input class="td-input" type="text" placeholder="Daniel Adeleye" /></div>
+                <div class="td-input-row"><div class="td-input-label">Date of Birth</div><input class="td-input" type="text" placeholder="MM / DD / YYYY" /></div>
+                <div class="td-input-row"><div class="td-input-label">SSN (last 4 digits)</div><input class="td-input" type="text" placeholder="••••" /></div>
+              </div>
+              <div class="td-infobar"><span class="ico">🔒</span> Your information is encrypted and verified in real time against government records.</div>
+              <div class="td-progress"><div class="td-prog-step done"></div><div class="td-prog-step cur"></div><div class="td-prog-step"></div><div class="td-prog-step"></div><div class="td-prog-step"></div></div>
+              <div class="td-nav"><button class="td-btn td-btn-primary" onclick="tdGo(2)">Continue →</button></div>
+            </div>
+            <!-- Step 2 -->
+            <div class="td-step" id="td-2">
+              <div class="td-step-label">Step 2 of 5 · Government ID</div>
+              <div class="td-step-title">Upload your ID</div>
+              <div class="td-step-desc">Passport, driver's license, or state ID. Our AI reads and authenticates it in seconds — checking expiry, formatting, and security features automatically.</div>
+              <div class="td-scan-box" onclick="tdGo(3)" style="cursor:pointer;">
+                <div style="font-size:1.8rem;margin-bottom:.6rem;">📄</div>
+                <div style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em;">TAP TO UPLOAD OR PHOTOGRAPH YOUR ID</div>
+                <div class="scan-bar" style="margin-top:1rem;"></div>
+              </div>
+              <div class="td-infobar"><span class="ico">🔍</span> AI Document Scanner — reads name, DOB, expiry date and validates document authenticity.</div>
+              <div class="td-progress"><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step cur"></div><div class="td-prog-step"></div><div class="td-prog-step"></div></div>
+              <div class="td-nav"><button class="td-btn td-btn-ghost" onclick="tdGo(1)">← Back</button><button class="td-btn td-btn-primary" onclick="tdGo(3)">Continue →</button></div>
+            </div>
+            <!-- Step 3 -->
+            <div class="td-step" id="td-3">
+              <div class="td-step-label">Step 3 of 5 · Biometric Face Match</div>
+              <div class="td-step-title">Quick selfie to confirm your identity</div>
+              <div class="td-step-desc">Our AI matches your face to your ID in real time. No manual review. Completed in under 10 seconds.</div>
+              <div class="td-scan-box">
+                <div class="td-scan-ring">😊</div>
+                <div class="scan-bar"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.1em;margin-top:.7rem;">BIOMETRIC MATCHING IN PROGRESS</div>
+                <div class="ai-dots" style="margin-top:.5rem;"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+              </div>
+              <div class="td-progress"><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step cur"></div><div class="td-prog-step"></div></div>
+              <div class="td-nav"><button class="td-btn td-btn-ghost" onclick="tdGo(2)">← Back</button><button class="td-btn td-btn-primary" onclick="tdGo(4)">Match Confirmed →</button></div>
+            </div>
+            <!-- Step 4 -->
+            <div class="td-step" id="td-4">
+              <div class="td-step-label">Step 4 of 5 · Compliance & Risk Review</div>
+              <div class="td-step-title">Running automated checks</div>
+              <div class="td-step-desc">AI cross-references your identity against fraud databases, sanctions lists, and credit signals. This replaces a process that previously took days.</div>
+              <div class="check-list">
+                <div class="check-row"><span class="ck">✓</span> Identity verified — document authenticated</div>
+                <div class="check-row"><span class="ck">✓</span> Face match confirmed — 98.7% confidence</div>
+                <div class="check-row"><span class="ck">✓</span> Fraud database — no flags detected</div>
+                <div class="check-row"><span class="ck">✓</span> Sanctions list — clear</div>
+                <div class="check-row" style="color:var(--muted);"><div class="ai-dots" style="justify-content:flex-start;"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>&nbsp; Final compliance check running…</div>
+              </div>
+              <div class="td-progress"><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step cur"></div></div>
+              <div class="td-nav"><button class="td-btn td-btn-primary" onclick="tdGo(5)">All Clear — Complete →</button></div>
+            </div>
+            <!-- Step 5 -->
+            <div class="td-step" id="td-5">
+              <div class="td-step-label">Step 5 of 5 · Account Opened</div>
+              <div class="check-icon">✓</div>
+              <div class="td-step-title" style="text-align:center;color:var(--accent);">You're in. Welcome to TD Bank.</div>
+              <div class="td-step-desc" style="text-align:center;">Your account is open and ready. No branch visit. No waiting room. No lost customer.</div>
+              <div class="time-compare">
+                <div><div class="t-old">18m</div><div class="t-label">Previous Process</div></div>
+                <div class="t-arr">→</div>
+                <div><div class="t-new">6m</div><div class="t-label">With AI Verification</div></div>
+              </div>
+              <div class="td-infobar"><span class="ico">📈</span> One of 50,000 accounts opened this month. 42% more customers converting. 28-point NPS gain.</div>
+              <div class="td-progress"><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div><div class="td-prog-step done"></div></div>
+              <div class="td-nav"><button class="td-btn td-btn-ghost" onclick="tdGo(1)">↺ Restart Walkthrough</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKAAP -->
+    <div class="project-card skaap reveal">
+      <div class="project-top">
+        <div class="project-num">02</div>
+        <div class="project-type retail">AI Delivery · Retail</div>
+      </div>
+      <div class="project-title">Skaap — AI Retail Expansion</div>
+      <div class="project-org">Skaap · AI Delivery Manager · First 50 Stores</div>
+      <p class="project-desc">Skaap is a next-generation retail platform leveraging AI to streamline product discovery and in-store operations. As AI Delivery Manager, I led the product and integration strategy that took Skaap from launch to its first 50 retail store locations.</p>
+      <p class="project-desc">My role spanned translating AI capabilities into store-ready operational workflows, coordinating cross-functional teams across technology, retail partnerships and operations, and building the measurement framework to validate ROI at scale — applying the same structured delivery approach I refined at TD Bank and RBC, in a high-velocity startup environment.</p>
+      <div class="project-impacts">
+        <span class="impact-pill blue">First 50 Stores</span>
+        <span class="impact-pill blue">AI Delivery Lead</span>
+        <span class="impact-pill blue">Cross-functional Rollout</span>
+      </div>
+      <a href="https://useskaap.com" target="_blank" class="project-link live-blue">useskaap.com ↗</a>
+    </div>
+
+    <!-- PULSE MONITOR -->
+    <div class="project-card pulse reveal">
+      <div class="project-top">
+        <div class="project-num">03</div>
+        <div class="project-type health">Health Tech · Personal Build</div>
+      </div>
+      <div class="project-title">Pulse Monitor A</div>
+      <div class="project-org">Personal Project · PPG &amp; rPPG Technology</div>
+      <p class="project-desc">Real-time heart rate monitoring through your phone camera — no wearable, no hardware, no cost. Built to provide clinical-grade vitals to anyone who cannot afford physiotherapy equipment or a smartwatch.</p>
+      <p class="project-desc">Using PPG (finger scan) and rPPG (face scan) technology, the application measures heart rate (BPM), heart rate variability (HRV), oxygen saturation (SpO₂), and respiration rate in real time. One app. Zero accessories. Accessible health data for everyone.</p>
+      <div class="project-impacts">
+        <span class="impact-pill red">BPM · Heart Rate</span>
+        <span class="impact-pill red">HRV · Stress & Recovery</span>
+        <span class="impact-pill red">SpO₂ · Oxygen Saturation</span>
+        <span class="impact-pill red">Respiration Rate</span>
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="https://pulse-monitor-nqhu.onrender.com/" target="_blank" class="project-link live-red">Live Application ↗</a>
+        <a href="#contact" class="project-link">Discuss This Project →</a>
+      </div>
+    </div>
+
+    <!-- McKINSEY -->
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-num">04</div>
+        <div class="project-type strategy">Strategy · McKinsey</div>
+      </div>
+      <div class="project-title">Digital Banking Transformation</div>
+      <div class="project-org">McKinsey &amp; Company · Lagos, Nigeria · 2019–2020</div>
+      <p class="project-desc">Evaluated five core banking platforms (Temenos, Oracle, Finastra) across 25 criteria for a Tier-2 Nigerian bank with $680M in assets. Constructed a five-year TCO business case and designed a migration roadmap projecting $12M in annual savings and a 45% reduction in branch transaction processing costs.</p>
+      <p class="project-desc">Also supported a Pan-African telecommunications client ($2.4B revenue) with a $180M network expansion recommendation built on market sizing across four West African countries and competitive benchmarking of 12 regional players.</p>
+      <div class="project-impacts">
+        <span class="impact-pill orange">$12M Annual Savings</span>
+        <span class="impact-pill orange">45% Cost Reduction</span>
+        <span class="impact-pill orange">$180M Investment Decision</span>
+      </div>
+      <a href="#contact" class="project-link">Request Case Study →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="s-label reveal">// 03 — Experience</div>
+  <h2 class="s-title reveal">Work<br>History</h2>
+  <div>
+    <div class="exp-item reveal">
+      <div><div class="exp-period">2023 — Jan 2026</div><div class="exp-badge current">Most Recent</div></div>
+      <div>
+        <div class="exp-role">AI Product Manager</div>
+        <div class="exp-company">TD Bank · Northampton, Massachusetts</div>
+        <ul class="exp-bullets">
+          <li>Built data infrastructure using SQL and Tableau tracking <strong>25+ product KPIs</strong> — activation, engagement, and LTV — surfacing an <strong>$8M revenue opportunity</strong> and informing a 3-year product strategy.</li>
+          <li>Led a cross-functional team of 12 to deliver AI-powered identity verification, cutting account opening from <strong>18 to 6 minutes</strong> and driving a <strong>42% conversion lift</strong> and <strong>28-point NPS improvement</strong> across 50,000 monthly applications.</li>
+          <li>Developed executive dashboards and financial summaries informing <strong>$2M+ in resource allocation</strong> decisions by translating technical milestones into business outcomes for senior leadership.</li>
+          <li>Improved delivery cycle efficiency by <strong>20%</strong> through structured backlog refinement and feature prioritization aligned to business objectives.</li>
+          <li>Established governance standards and operational workflows for AI products, balancing regulatory compliance with practical adoption across the organisation.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div><div class="exp-period">Jun 2021 — Sep 2023</div><div class="exp-badge past">2 Years</div></div>
+      <div>
+        <div class="exp-role">Strategy Operations Lead</div>
+        <div class="exp-company">Royal Bank of Canada · Calgary, Canada</div>
+        <ul class="exp-bullets">
+          <li>Built Power BI executive dashboards to track operational KPIs and surface systemic risks, contributing to a <strong>15% reduction in system downtime</strong>.</li>
+          <li>Orchestrated go-to-market execution for technology rollouts across <strong>50+ locations</strong>, translating business requirements into scalable implementation strategies.</li>
+          <li>Executed <strong>15+ A/B experiments</strong> on onboarding flows analysing 50,000 users, delivering a <strong>23% increase in application completion rate</strong>.</li>
+          <li>Standardised technology deployment practices across multi-location operations, reducing operational variance and improving consistency at scale.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div><div class="exp-period">Sep 2019 — Dec 2020</div><div class="exp-badge past">1+ Year</div></div>
+      <div>
+        <div class="exp-role">Associate Consultant</div>
+        <div class="exp-company">McKinsey &amp; Company · Lagos, Nigeria</div>
+        <ul class="exp-bullets">
+          <li>Synthesised board-ready financial models and business diagnostics that <strong>secured an $8M Series A</strong> for fintech clients, including 3-year projections and competitive analysis.</li>
+          <li>Advised <strong>30+ Nigerian SMEs and mid-market clients</strong> on digital transformation, generating an average <strong>18% revenue growth</strong> and <strong>22% cost reduction</strong>.</li>
+          <li>Evaluated five core banking platforms for a $680M-asset bank, designing a migration roadmap projecting <strong>$12M in annual savings</strong> through automation.</li>
+          <li>Informed a <strong>$180M network expansion</strong> recommendation for a Pan-African telco through market sizing across four West African countries and benchmarking of 12 competitors.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="s-label reveal">// 04 — Skills</div>
+  <h2 class="s-title reveal">Core<br>Competencies</h2>
+  <div class="skills-grid">
+    <div class="skill-group reveal">
+      <div class="sg-title">Strategy & Leadership</div>
+      <div class="skill-item">Cross-functional Alignment <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Go-to-Market Strategy <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Stakeholder Communication <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Change Management <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip"></div></div></div>
+      <div class="skill-item">AI Governance & Compliance <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="sg-title">AI & Technology</div>
+      <div class="skill-item">AI/ML Product Management <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">OpenAI / LLM APIs <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip"></div></div></div>
+      <div class="skill-item">AWS / Azure / Oracle Cloud <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip"></div></div></div>
+      <div class="skill-item">Automation (Zapier, n8n, Replit) <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip"></div><div class="skill-pip"></div></div></div>
+      <div class="skill-item">Digital Transformation <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="sg-title">Data & Analytics</div>
+      <div class="skill-item">SQL <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Tableau <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Power BI <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip"></div></div></div>
+      <div class="skill-item">A/B Experimentation <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+      <div class="skill-item">Financial Modelling <div class="skill-level"><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div><div class="skill-pip on"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="s-label">// 05 — Contact</div>
+    <h2 class="contact-big">Let's Build<br><span>Something</span><br>Together</h2>
+    <p class="contact-desc">Open to AI product leadership roles, advisory engagements, and strategy work. Based in Boston, MA — available globally.</p>
+    <div class="contact-actions">
+      <a href="mailto:adeleyedaniel01@gmail.com" class="btn btn-primary">Send an Email</a>
+      <a href="https://linkedin.com" target="_blank" class="btn btn-ghost">LinkedIn ↗</a>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="contact-row"><div class="contact-row-label">Email</div><div class="contact-row-val"><a href="mailto:adeleyedaniel01@gmail.com">adeleyedaniel01@gmail.com</a></div></div>
+    <div class="contact-row"><div class="contact-row-label">Phone</div><div class="contact-row-val"><a href="tel:6037229499">(603) 722-9499</a></div></div>
+    <div class="contact-row"><div class="contact-row-label">Location</div><div class="contact-row-val">Boston, MA</div></div>
+    <div class="contact-row"><div class="contact-row-label">Availability</div><div class="contact-row-val" style="color:var(--accent)">Open to Opportunities</div></div>
+    <div class="contact-row"><div class="contact-row-label">Pulse Monitor App</div><div class="contact-row-val"><a href="https://pulse-monitor-nqhu.onrender.com/" target="_blank" style="color:#e53935;">pulse-monitor-nqhu.onrender.com ↗</a></div></div>
+    <div class="contact-row"><div class="contact-row-label">Skaap</div><div class="contact-row-val"><a href="https://useskaap.com" target="_blank" style="color:var(--blue);">useskaap.com ↗</a></div></div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Daniel Adeleye</span>
+  <span>Boston, MA · AI Product Manager</span>
+</footer>
+
+<script>
+  const cursor=document.getElementById('cursor'), ring=document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+  (function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+  document.querySelectorAll('a,button,.project-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+  });
+  const navbar=document.getElementById('navbar');
+  window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>60));
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),(i%4)*90);obs.unobserve(e.target);}});
+  },{threshold:0.06,rootMargin:'0px 0px -20px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+  function tdGo(n){document.querySelectorAll('.td-step').forEach(s=>s.classList.remove('active'));document.getElementById('td-'+n).classList.add('active');}
+</script>
+</body>
+</html>
